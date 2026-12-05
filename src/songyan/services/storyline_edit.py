@@ -8,13 +8,19 @@
 from __future__ import annotations
 
 import json
+from typing import cast
 
 import structlog
 
 from songyan.db.connection import get_db
 from songyan.db.narrative_repo import NarrativeRepository
 from songyan.exceptions import SongyanError
-from songyan.models.narrative import ArcPlan, PlotThread, StoryOutline
+from songyan.models.narrative import (
+    ArcPlan,
+    PlotThread,
+    PlotThreadStatus,
+    StoryOutline,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -225,7 +231,10 @@ async def upsert_thread(
             if expected_resolve_arc is not None
             else (before.expected_resolve_arc if before else None)
         ),
-        status=status if status is not None else (before.status if before else "planned"),
+        status=cast(
+            PlotThreadStatus,
+            status if status is not None else (before.status if before else "planned"),
+        ),
         last_status_chapter=before.last_status_chapter if before else None,
         last_status_version_id=before.last_status_version_id if before else None,
         archived=False,

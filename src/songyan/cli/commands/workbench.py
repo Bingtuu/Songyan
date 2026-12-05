@@ -347,18 +347,20 @@ def canon_pending(
         for row in entities:
             click.echo(f"- {row.entity_id} type={row.entity_type} alias={row.aliases}")
     # attribute 按章分节（None = 未标章）
-    groups: dict[object, list] = {}
-    for row in attributes:
-        groups.setdefault(row.valid_from_ch, []).append(row)
+    groups: dict[int | None, list[PlanAttribute]] = {}
+    for attr in attributes:
+        groups.setdefault(attr.valid_from_ch, []).append(attr)
     for ch in sorted(groups, key=lambda c: (c is None, c)):
         rows = groups[ch]
         label = "未标章" if ch is None else f"ch {ch}"
         click.echo(f"attributes [{label}] ({len(rows)}):")
-        for row in rows:
-            click.echo(f"- {row.attribute_id} {row.key}={row.value}")
+        for attr in rows:
+            click.echo(f"- {attr.attribute_id} {attr.key}={attr.value}")
 
 
-async def _load_pending(project_id: str):
+async def _load_pending(
+    project_id: str,
+) -> tuple[list[PlanEntity], list[PlanAttribute]]:
     """task 259：读 pending 提案（entity/attribute 两表）。"""
     from songyan.db.plan_fact_repo import PlanFactRepository
 

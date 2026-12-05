@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from typing import Any, cast
 
 import click
 
@@ -18,7 +19,7 @@ async def _list_payload() -> dict[str, object]:
     rows = await ProjectRepository().list_projects()
     projects = []
     for row in rows:
-        project = dict(row["project"])  # type: ignore[arg-type]
+        project = dict(cast(dict[str, Any], row["project"]))
         projects.append(
             {
                 "project_id": project.get("project_id"),
@@ -28,8 +29,8 @@ async def _list_payload() -> dict[str, object]:
                 "lifecycle_status": project.get("lifecycle_status"),
                 "estimated_chapters": project.get("estimated_chapters"),
                 "words_per_chapter": project.get("words_per_chapter"),
-                "heads": int(row["heads"]),  # type: ignore[arg-type]
-                "settled": int(row["settled"]),  # type: ignore[arg-type]
+                "heads": int(cast(int, row["heads"])),
+                "settled": int(cast(int, row["settled"])),
             }
         )
     return {"projects": projects}

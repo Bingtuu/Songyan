@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Coroutine
-from typing import Any
+from typing import Any, TypeVar
 
 import click
 
@@ -375,7 +375,10 @@ async def _confirm_promise(
     )
 
 
-def _run(coro: Coroutine[Any, Any, str]) -> str:
+_T = TypeVar("_T")
+
+
+def _run(coro: Coroutine[Any, Any, _T]) -> _T:
     try:
         return asyncio.run(coro)
     except click.ClickException:
@@ -607,12 +610,12 @@ def confirm_batch(
             ok += 1
         except Exception as exc:  # noqa: BLE001 - 逐条隔离，保住已确认
             failed.append(f"entity {row.entity_id}: {exc}")
-    for row in attributes:
+    for attr in attributes:
         try:
-            _run(_confirm_attribute(project_id=project_id, attribute_id=row.attribute_id))
+            _run(_confirm_attribute(project_id=project_id, attribute_id=attr.attribute_id))
             ok += 1
         except Exception as exc:  # noqa: BLE001
-            failed.append(f"attribute {row.attribute_id}: {exc}")
+            failed.append(f"attribute {attr.attribute_id}: {exc}")
 
     payload = {
         "confirmed": ok,
@@ -763,16 +766,16 @@ def dismiss_batch(
             ok += 1
         except Exception as exc:  # noqa: BLE001 - 逐条隔离，保住已处理
             failed.append(f"entity {row.entity_id}: {exc}")
-    for row in attributes:
+    for attr in attributes:
         try:
             _run(
                 _dismiss_attribute(
-                    project_id=project_id, attribute_id=row.attribute_id
+                    project_id=project_id, attribute_id=attr.attribute_id
                 )
             )
             ok += 1
         except Exception as exc:  # noqa: BLE001
-            failed.append(f"attribute {row.attribute_id}: {exc}")
+            failed.append(f"attribute {attr.attribute_id}: {exc}")
 
     payload = {
         "dismissed": ok,

@@ -201,6 +201,7 @@ async def continue_chapters(
         raise ValueError(f"项目不存在: {project_id}")
 
     progress = await load_chapter_progress(project_id)
+    target: int | None
     if chapter is not None:
         target = await _resolve_explicit_target(project_id, chapter, progress)
     else:
