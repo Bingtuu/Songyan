@@ -1,4 +1,10 @@
-﻿# 272 修复 main CI mypy
+# 272 修复 main CI mypy
+
+| 项 | 内容 |
+|---|---|
+| 状态 | DONE |
+| 关联 | main CI mypy（[run 46265130712](https://github.com/Bingtuu/Songyan/actions/runs/46265130712) 失败 → [PR #63](https://github.com/Bingtuu/Songyan/pull/63)） |
+| 预估 | 一个切片（纯类型层） |
 
 目标：让 `mypy src/` 在 CI 里重新变绿。当前 tip `647ebab` 的 [CI run 46265130712](https://github.com/Bingtuu/Songyan/actions/runs/46265130712) 在 Mypy 步失败（54 errors / 11 files），导致 pytest 与 wheel 被跳过。Ruff 已绿。
 
@@ -37,3 +43,7 @@
 - `ruff check src/ tests/` 绿。
 - 若改动触及行为风险，停下来说明，而不是用 `# type: ignore` 或改逻辑蒙混。
 - 有任务文档与本刀提交；STATUS/HANDOFF 是否更新由评审决定。
+
+## 完成总结（DONE 时填写）
+
+2026-12-06 归档。已 squash 合入 `main` 为 `f54b133`（[PR #63](https://github.com/Bingtuu/Songyan/pull/63)）。纯类型层修复 `mypy src/` 的 54 个错误（11 个文件），不改运行时行为、结算权威（`untrusted_until_confirmed`）、CLI 文案或包版本 `0.5.0`。合入后 CI 在 [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 全绿。潮信产品发现与 CLI 摩擦未塞进本刀，改由 273–277 立项。
