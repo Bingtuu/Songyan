@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from typing import Any
 
 import click
 
@@ -22,7 +23,7 @@ class StorylineBusinessReject(click.ClickException):
     exit_code = 2
 
 
-async def _show_payload(project_id: str) -> dict[str, object]:
+async def _show_payload(project_id: str) -> dict[str, Any]:
     await _ensure_project_readable(project_id)
     from songyan.db.narrative_repo import NarrativeRepository
 

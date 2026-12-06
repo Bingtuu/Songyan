@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from typing import Any
 
 import click
 
@@ -52,7 +53,7 @@ async def _ensure_project_readable(project_id: str) -> None:
         raise click.ClickException(f"项目不存在: {project_id}")
 
 
-async def _list_variants(project_id: str, chapter: int) -> list[dict[str, object]]:
+async def _list_variants(project_id: str, chapter: int) -> list[dict[str, Any]]:
     await _ensure_project_readable(project_id)
     return await list_variant_rows(project_id, chapter)
 
@@ -111,7 +112,7 @@ async def _pick_variant(
     slot: int,
     *,
     allow_stale: bool,
-) -> dict[str, object]:
+) -> dict[str, Any]:
     await _ensure_project_readable(project_id)
     try:
         result = await pick_variant_slot(

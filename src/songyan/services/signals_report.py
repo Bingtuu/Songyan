@@ -51,7 +51,8 @@ async def _s1(project_id: str) -> dict[str, Any]:
                 "AND updated_at >= datetime('now', '-7 days')",
                 (project_id,),
             )
-            weekly += (await cursor.fetchone())[0]
+            count_row = await cursor.fetchone()
+            weekly += count_row[0] if count_row else 0
             cursor = await conn.execute(
                 f"SELECT "
                 "SUM(CASE WHEN approval_status='approved' THEN 1 ELSE 0 END), "
@@ -60,8 +61,9 @@ async def _s1(project_id: str) -> dict[str, Any]:
                 (project_id,),
             )
             row = await cursor.fetchone()
-            approved += row[0] or 0
-            rejected += row[1] or 0
+            if row:
+                approved += row[0] or 0
+                rejected += row[1] or 0
     total = approved + rejected
     return {
         "weekly_confirms": weekly,
@@ -167,7 +169,8 @@ async def _s7(project_id: str) -> dict[str, Any]:
             "WHERE project_id = ? AND accepted_version_id IS NOT NULL",
             (project_id,),
         )
-        settled = (await cursor.fetchone())[0]
+        settled_row = await cursor.fetchone()
+        settled = settled_row[0] if settled_row else 0
     per_chapter: dict[str, float] = {}
     async with get_db() as conn:
         cursor = await conn.execute(
@@ -188,8 +191,8 @@ async def _s7(project_id: str) -> dict[str, Any]:
     ]
     within = sum(1 for c in settled_with_cost if c <= budget)
     return {
-        "total_cost_cny": round(float(row[0]), 4),
-        "chapters_with_usage": int(row[1] or 0),
+        "total_cost_cny": round(float(row[0]), 4) if row else 0.0,
+        "chapters_with_usage": int(row[1] or 0) if row else 0,
         "settled_chapters": int(settled or 0),
         "budget_cny": budget,
         "over_budget_chapters": over_budget,
@@ -197,7 +200,7 @@ async def _s7(project_id: str) -> dict[str, Any]:
             round(within / len(settled_with_cost), 4) if settled_with_cost else 0.0
         ),
         "mean_per_settled_chapter": (
-            round(float(row[0]) / int(settled or 0), 4) if settled else 0.0
+            round(float(row[0]) / int(settled or 0), 4) if row and settled else 0.0
         ),
         "per_chapter": per_chapter,
         "note": "口径 ¥2/M 输入 ¥8/M 输出，是估算不是账单（PRD §5.2）；"

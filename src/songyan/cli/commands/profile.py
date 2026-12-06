@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from typing import Any
 
 import click
 
@@ -37,7 +38,7 @@ def character_list(project_id: str, include_archived: bool, as_json: bool) -> No
     """列出角色档案；默认不含软删行。"""
     asyncio.run(_ensure_project_readable(project_id))
     characters = asyncio.run(profile_edit.list_characters(project_id, include_archived))
-    payload = {
+    payload: dict[str, Any] = {
         "project_id": project_id,
         "characters": [c.model_dump(mode="json") for c in characters],
     }

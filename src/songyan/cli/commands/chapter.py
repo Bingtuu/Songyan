@@ -50,7 +50,7 @@ async def _accept_chapter(
     project_id: str,
     chapter: int,
     from_file: Path | None,
-) -> dict[str, object]:
+) -> dict[str, Any]:
     db_path = get_db_path()
     if not db_path.is_file():
         raise click.ClickException(f"找不到数据库文件: {db_path}")
@@ -212,14 +212,14 @@ def chapter_continue_cmd(
     if as_json:
         click.echo(json.dumps(payload, ensure_ascii=False, indent=2))
         return
-    progress = f"（--count {count} 逐章停闸：1/{count}）" if count > 1 else ""
+    progress_note = f"（--count {count} 逐章停闸：1/{count}）" if count > 1 else ""
     if payload["version_id"] is not None:
         click.echo(
             f"已生成 章 {payload['chapter']} 草稿 version_id={payload['version_id']} "
-            f"word_count={payload['word_count']} cost=¥{payload['cost_cny']:.4f}{progress}"
+            f"word_count={payload['word_count']} cost=¥{payload['cost_cny']:.4f}{progress_note}"
         )
     else:
-        click.echo(f"已生成 章 {payload['chapter']} 抽卡槽（见 variant list）{progress}")
+        click.echo(f"已生成 章 {payload['chapter']} 抽卡槽（见 variant list）{progress_note}")
     click.echo(payload["next_hint"])
     if payload.get("orientation_notice"):
         click.echo(
@@ -230,7 +230,7 @@ def chapter_continue_cmd(
 
 async def _chapter_status_payload(
     project_id: str, chapter: int
-) -> dict[str, object] | None:
+) -> dict[str, Any] | None:
     """None = 章不在章宇宙（调用方按 exit 2 处理）。"""
     db_path = get_db_path()
     if not db_path.is_file():

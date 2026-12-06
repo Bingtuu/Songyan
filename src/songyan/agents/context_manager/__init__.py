@@ -489,8 +489,8 @@ class BudgetPruner:
         total += self.estimator.estimate_model(ctx.human_marks)
         total += self.estimator.estimate_model(ctx.dialogue_style_cards)
         # task 265: 故事定向注入（纯文本）
-        total += self.estimator.estimate_model(ctx.story_brief or None)
-        total += self.estimator.estimate_model(ctx.character_roster or None)
+        total += self.estimator.estimate(ctx.story_brief or "")
+        total += self.estimator.estimate(ctx.character_roster or "")
         return total
 
     def _prune_soft_references(
