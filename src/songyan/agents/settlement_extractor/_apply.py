@@ -853,6 +853,7 @@ async def apply_settlement(
             chapter_number=chapter_number,
             conn=conn,
             character_names=character_names,
+            content=content,
         )
         logger.info("settlement.applied", project_id=project_id, chapter_number=chapter_number)
     except (RuntimeError, OSError, ConnectionError, ValueError, TypeError, sqlite3.Error):

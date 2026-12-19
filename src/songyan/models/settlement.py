@@ -35,6 +35,30 @@ class NewCharacter(BaseModel):
     background: str = ""  # 可选：从正文可推断的最小背景
 
 
+class ExtractedEvent(BaseModel):
+    """结算抽取的事件提案（入 plan_events pending，确认前不是 Canon）."""
+
+    summary: str
+    source_quote: str = ""
+    participants: list[str] = Field(default_factory=list)
+
+
+class ExtractedClue(BaseModel):
+    """结算抽取的线索提案（入 plan_clues pending，确认前不是 Canon）."""
+
+    label: str
+    mention_terms: list[str] = Field(default_factory=list)
+    source_quote: str = ""
+
+
+class ExtractedTimeAnchor(BaseModel):
+    """结算抽取的时间锚提案（入 plan_time_anchors pending，确认前不是 Canon）."""
+
+    date: str
+    kind: Literal["story", "history"] = "story"
+    source_quote: str = ""
+
+
 class NewSetting(BaseModel):
     """新设定登记."""
 
@@ -107,6 +131,11 @@ class StateSettlement(BaseModel):
     # 章末 Hook 状态
     planted_hooks: list[str] = Field(default_factory=list)
     resolved_hooks: list[str] = Field(default_factory=list)
+
+    # 事件 / 线索 / 时间锚提案（只进 plan_* pending，不升格 Canon）
+    events: list[ExtractedEvent] = Field(default_factory=list)
+    clues: list[ExtractedClue] = Field(default_factory=list)
+    time_anchors: list[ExtractedTimeAnchor] = Field(default_factory=list)
 
     # 验证状态
     validation_status: Literal["valid", "needs_human_review", "failed"] = "valid"

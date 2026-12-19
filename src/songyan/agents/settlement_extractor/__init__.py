@@ -20,6 +20,9 @@ from songyan.models import (
     Character,
     CharacterState,
     CharacterUpdate,
+    ExtractedClue,
+    ExtractedEvent,
+    ExtractedTimeAnchor,
     ForeshadowingItem,
     ForeshadowingUpdate,
     GenreRules,
@@ -377,6 +380,64 @@ def _build_new_setting(data: dict[str, Any]) -> NewSetting | None:
     )
 
 
+def _as_str_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [str(item).strip() for item in value if str(item).strip()]
+
+
+def _build_extracted_event(data: Any) -> ExtractedEvent | None:
+    if isinstance(data, str) and data.strip():
+        return ExtractedEvent(summary=data.strip())
+    if not isinstance(data, dict):
+        return None
+    summary = str(data.get("summary", "")).strip()
+    if not summary:
+        return None
+    return ExtractedEvent(
+        summary=summary,
+        source_quote=str(data.get("source_quote", "")),
+        participants=_as_str_list(data.get("participants", [])),
+    )
+
+
+def _build_extracted_clue(data: Any) -> ExtractedClue | None:
+    if isinstance(data, str) and data.strip():
+        label = data.strip()
+        return ExtractedClue(label=label, mention_terms=[label])
+    if not isinstance(data, dict):
+        return None
+    label = str(data.get("label", "")).strip()
+    if not label:
+        return None
+    terms = _as_str_list(data.get("mention_terms", []))
+    if not terms:
+        terms = [label]
+    return ExtractedClue(
+        label=label,
+        mention_terms=terms,
+        source_quote=str(data.get("source_quote", "")),
+    )
+
+
+def _build_extracted_time_anchor(data: Any) -> ExtractedTimeAnchor | None:
+    if isinstance(data, str) and data.strip():
+        return ExtractedTimeAnchor(date=data.strip())
+    if not isinstance(data, dict):
+        return None
+    date = str(data.get("date", "")).strip()
+    if not date:
+        return None
+    kind = data.get("kind", "story")
+    if kind not in ("story", "history"):
+        kind = "story"
+    return ExtractedTimeAnchor(
+        date=date,
+        kind=cast(Literal["story", "history"], kind),
+        source_quote=str(data.get("source_quote", "")),
+    )
+
+
 def _build_new_character(data: dict[str, Any]) -> NewCharacter | None:
     """Task 170p: 从字典构建 NewCharacter（证据门禁在 _validate 阶段执行）."""
     if not isinstance(data, dict):
@@ -591,6 +652,23 @@ def _build_state_settlement(data: dict[str, Any]) -> StateSettlement:
         n for n in (_build_numerical_update(item) for item in data.get("numerical_updates", []))
         if n is not None
     ]
+    events = [
+        event
+        for event in (_build_extracted_event(item) for item in data.get("events", []))
+        if event is not None
+    ]
+    clues = [
+        clue
+        for clue in (_build_extracted_clue(item) for item in data.get("clues", []))
+        if clue is not None
+    ]
+    time_anchors = [
+        anchor
+        for anchor in (
+            _build_extracted_time_anchor(item) for item in data.get("time_anchors", [])
+        )
+        if anchor is not None
+    ]
     return StateSettlement(
         character_updates=character_updates,
         new_characters=new_characters,
@@ -599,6 +677,9 @@ def _build_state_settlement(data: dict[str, Any]) -> StateSettlement:
         numerical_updates=numerical_updates,
         planted_hooks=_normalize_hooks(data.get("planted_hooks", [])),
         resolved_hooks=_normalize_hooks(data.get("resolved_hooks", [])),
+        events=events,
+        clues=clues,
+        time_anchors=time_anchors,
         impact_score=float(data.get("impact_score", 0.0)),
     )
 

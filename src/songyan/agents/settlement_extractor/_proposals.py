@@ -15,8 +15,15 @@ import structlog
 
 from songyan.db.plan_fact_repo import PlanFactRepository
 from songyan.db.settlement_repo import UNTRUSTED_UNTIL_CONFIRMED
-from songyan.models.plan_facts import PlanAttribute, PlanEntity
-from songyan.models.settlement import StateSettlement
+from songyan.models.plan_facts import (
+    PlanAttribute,
+    PlanClaim,
+    PlanClue,
+    PlanEntity,
+    PlanEvent,
+    PlanTimeAnchor,
+)
+from songyan.models.settlement import ExtractedClue, StateSettlement
 
 from ._setting_quality import _normalize_setting_key
 
@@ -62,6 +69,20 @@ def _setting_entity_id(project_id: str, setting_key: str) -> str:
     return f"ext-set-{_slug(project_id, max_len=24)}-{_slug(setting_key)}"
 
 
+def _narrative_id(prefix: str, project_id: str, chapter_number: int, key: str) -> str:
+    digest = sha1(f"{project_id}\x00{chapter_number}\x00{key}".encode()).hexdigest()[:10]
+    return f"ext-{prefix}-{_slug(project_id, max_len=16)}-c{chapter_number}-{digest}"
+
+
+def _mentioned_in_content(needle: str, content: str | None) -> bool:
+    text = needle.strip()
+    if not text:
+        return False
+    if content is None:
+        return True
+    return text in content
+
+
 async def enqueue_extract_proposals(
     settlement: StateSettlement,
     *,
@@ -70,6 +91,7 @@ async def enqueue_extract_proposals(
     conn: aiosqlite.Connection,
     character_names: dict[str, str] | None = None,
     plan_repo: PlanFactRepository | None = None,
+    content: str | None = None,
 ) -> list[str]:
     """Map settlement observations into pending plan attributes (source=extract).
 
@@ -78,7 +100,14 @@ async def enqueue_extract_proposals(
     elsewhere stay observational (``untrusted_until_confirmed``).
     """
     repo = plan_repo or PlanFactRepository()
-    names = character_names or {}
+    names = dict(character_names or {})
+    name_cursor = await conn.execute(
+        "SELECT character_id, name FROM characters WHERE project_id = ?",
+        (project_id,),
+    )
+    for character_id, name in await name_cursor.fetchall():
+        if name:
+            names[str(character_id)] = str(name)
     written: list[str] = []
     seen: dict[str, str] = {}  # attribute_id -> value，本次调用内幂等/碰撞判定
 
@@ -155,6 +184,36 @@ async def enqueue_extract_proposals(
         )
         if attr_id is not None:
             written.append(attr_id)
+
+    name_to_id = {name: entity_id for entity_id, name in names.items() if name}
+    for new_character in settlement.new_characters:
+        name = (new_character.name or "").strip()
+        if not name:
+            continue
+        mapped_id = name_to_id.get(name)
+        if mapped_id is None:
+            continue
+        entity_id = mapped_id
+        await _ensure_pending_entity(
+            repo,
+            conn=conn,
+            project_id=project_id,
+            entity_id=entity_id,
+            entity_type="character",
+            aliases=[name],
+        )
+        written.append(entity_id)
+
+    written.extend(
+        await _enqueue_narrative_proposals(
+            settlement,
+            repo=repo,
+            conn=conn,
+            project_id=project_id,
+            chapter_number=chapter_number,
+            content=content,
+        )
+    )
 
     if written:
         logger.info(
@@ -281,3 +340,127 @@ async def _write_pending_extract_attribute(
     if seen is not None:
         seen[attribute_id] = value
     return attribute_id
+
+
+def _clue_candidates(settlement: StateSettlement, content: str | None) -> list[ExtractedClue]:
+    clues: list[ExtractedClue] = []
+    seen_labels: set[str] = set()
+
+    def _add(label: str, terms: list[str], source_quote: str = "") -> None:
+        cleaned = label.strip()
+        if not cleaned or cleaned in seen_labels:
+            return
+        mention_terms = [term.strip() for term in terms if term.strip()]
+        if not mention_terms:
+            mention_terms = [cleaned]
+        evidence = source_quote.strip() or mention_terms[0]
+        if content is not None and not (
+            _mentioned_in_content(cleaned, content)
+            or any(_mentioned_in_content(term, content) for term in mention_terms)
+            or _mentioned_in_content(evidence, content)
+        ):
+            return
+        seen_labels.add(cleaned)
+        clues.append(
+            ExtractedClue(label=cleaned, mention_terms=mention_terms, source_quote=source_quote)
+        )
+
+    for clue in settlement.clues:
+        _add(clue.label, clue.mention_terms, clue.source_quote)
+    for update in settlement.foreshadowing_updates:
+        if update.operation == "plant" and update.description.strip():
+            _add(update.description, [update.description])
+    for hook in settlement.planted_hooks:
+        _add(hook, [hook])
+    return clues
+
+
+async def _enqueue_narrative_proposals(
+    settlement: StateSettlement,
+    *,
+    repo: PlanFactRepository,
+    conn: aiosqlite.Connection,
+    project_id: str,
+    chapter_number: int,
+    content: str | None,
+) -> list[str]:
+    written: list[str] = []
+
+    for anchor in settlement.time_anchors:
+        date = anchor.date.strip()
+        if not date or not _mentioned_in_content(date, content):
+            continue
+        anchor_id = _narrative_id("ta", project_id, chapter_number, date)
+        existing_anchor = await repo.read_time_anchor(anchor_id)
+        if existing_anchor is not None and existing_anchor.approval_status in (
+            "approved",
+            "rejected",
+        ):
+            continue
+        if existing_anchor is None:
+            await repo.write_time_anchor(
+                PlanTimeAnchor(
+                    anchor_id=anchor_id,
+                    project_id=project_id,
+                    date=date,
+                    kind=anchor.kind,
+                    approval_status="pending",
+                ),
+                conn=conn,
+            )
+        written.append(anchor_id)
+
+    for event in settlement.events:
+        summary = event.summary.strip()
+        evidence = event.source_quote.strip() or summary
+        if not summary:
+            continue
+        if content is not None and not (
+            _mentioned_in_content(summary, content) or _mentioned_in_content(evidence, content)
+        ):
+            continue
+        event_id = _narrative_id("evt", project_id, chapter_number, summary)
+        existing_event = await repo.read_event(event_id)
+        if existing_event is not None and existing_event.approval_status in (
+            "approved",
+            "rejected",
+        ):
+            continue
+        if existing_event is None:
+            claim_id = _narrative_id("clm", project_id, chapter_number, summary)
+            await repo.write_event(
+                PlanEvent(
+                    event_id=event_id,
+                    project_id=project_id,
+                    ch=chapter_number,
+                    participants=list(event.participants),
+                    claims=[PlanClaim(claim_id=claim_id, text=summary)],
+                    approval_status="pending",
+                ),
+                conn=conn,
+            )
+        written.append(event_id)
+
+    for clue in _clue_candidates(settlement, content):
+        clue_id = _narrative_id("clue", project_id, chapter_number, clue.label)
+        existing_clue = await repo.read_clue(clue_id)
+        if existing_clue is not None and existing_clue.approval_status in (
+            "approved",
+            "rejected",
+        ):
+            continue
+        if existing_clue is None:
+            await repo.write_clue(
+                PlanClue(
+                    clue_id=clue_id,
+                    project_id=project_id,
+                    planted_ch=chapter_number,
+                    label=clue.label,
+                    mention_terms=clue.mention_terms,
+                    approval_status="pending",
+                ),
+                conn=conn,
+            )
+        written.append(clue_id)
+
+    return written

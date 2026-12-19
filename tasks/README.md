@@ -2,7 +2,7 @@
 
 本目录是 **V1.0 写作助手**开工之后的任务队列。**先写任务文档，再写代码**；完成任务后归档，并同步 `docs/STATUS.md` 与 `docs/HANDOFF-mew.md`。
 
-**M0 / M1 / M2 / M3 / M4 代码验收 PASS。** 当前 `main` tip `7d2a41e`（#64 拆出潮信任务文件）。273 专名噪音过滤已编码归档、待 PR 合入。下一推荐刀：task 274（抽取召回）。275–277 CLI 摩擦排队其后。task 258 仍仅 owner 可做。不要把 `docs/archive/` 里的旧 Task 001–019 或 V13–V15 抄进这里。
+**M0 / M1 / M2 / M3 / M4 代码验收 PASS。** 当前 `main` tip `811d0a6`（273 专名噪音过滤已合入）。274 抽取召回已编码归档、待 PR 合入。下一推荐刀：task 275（`create-project` 非 TTY 交互）。276–277 CLI 摩擦排队其后。task 258 仍仅 owner 可做。不要把 `docs/archive/` 里的旧 Task 001–019 或 V13–V15 抄进这里。
 
 ## 文件组织
 
