@@ -40,7 +40,9 @@ def test_segment_confirm_status_flow(tmp_path: Path) -> None:
     result = runner.invoke(cli, ["import", "status", "--manifest", str(manifest)])
     assert result.exit_code == 1  # 未确认
 
-    result = runner.invoke(cli, ["import", "confirm", "--manifest", str(manifest)])
+    result = runner.invoke(
+        cli, ["import", "confirm", "--manifest", str(manifest), "--yes"]
+    )
     assert result.exit_code == 0, result.output
 
     result = runner.invoke(cli, ["import", "status", "--manifest", str(manifest)])
@@ -81,7 +83,9 @@ def test_segment_over_confirmed_manifest_warns(tmp_path: Path) -> None:
     result = runner.invoke(cli, ["import", "segment", "--source", str(src), "--output", str(out)])
     assert result.exit_code == 0, result.output
     assert "已覆盖" not in result.output
-    result = runner.invoke(cli, ["import", "confirm", "--manifest", str(manifest)])
+    result = runner.invoke(
+        cli, ["import", "confirm", "--manifest", str(manifest), "--yes"]
+    )
     assert result.exit_code == 0, result.output
 
     result = runner.invoke(cli, ["import", "segment", "--source", str(src), "--output", str(out)])
@@ -286,7 +290,12 @@ def test_replay_passes_args_and_echoes_report(
 
     result = CliRunner().invoke(
         cli,
-        ["import", "replay", "--project", "proj-1", "--manifest", str(manifest)],
+        [
+            "import", "replay",
+            "--project", "proj-1",
+            "--manifest", str(manifest),
+            "--yes",
+        ],
     )
     assert result.exit_code == 0, result.output
     assert captured == {
@@ -326,6 +335,7 @@ def test_replay_chapters_and_run_id_passthrough(
             "--manifest", str(manifest),
             "--chapters", "1,3,5",
             "--run-id", "run-resume",
+            "--yes",
         ],
     )
     assert result.exit_code == 0, result.output
@@ -349,6 +359,7 @@ def test_replay_chapters_invalid_format(
             "--project", "proj-1",
             "--manifest", str(manifest),
             "--chapters", "1,a",
+            "--yes",
         ],
     )
     assert result.exit_code != 0
@@ -386,7 +397,12 @@ def test_replay_failed_chapters_exit_1(
 
     result = CliRunner().invoke(
         cli,
-        ["import", "replay", "--project", "proj-1", "--manifest", str(manifest)],
+        [
+            "import", "replay",
+            "--project", "proj-1",
+            "--manifest", str(manifest),
+            "--yes",
+        ],
     )
     assert result.exit_code == 1
     assert "失败章节" in result.output
@@ -406,7 +422,12 @@ def test_replay_import_error_becomes_click_exception(
 
     result = CliRunner().invoke(
         cli,
-        ["import", "replay", "--project", "proj-1", "--manifest", str(manifest)],
+        [
+            "import", "replay",
+            "--project", "proj-1",
+            "--manifest", str(manifest),
+            "--yes",
+        ],
     )
     assert result.exit_code != 0
     assert "回放被拒绝：清单未确认" in result.output
