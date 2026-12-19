@@ -8,14 +8,14 @@
 
 | 项 | 值 |
 |----|----|
-| **git tip（`main`）** | `7d2a41e`（[PR #64](https://github.com/Bingtuu/Songyan/pull/64) 拆出潮信发现任务文件。此前 `f54b133` 为 272 mypy 纯类型层修复） |
-| **功能面** | M0–M4（@ `e5a33bd`）+ post-M4：248–257 + 263–265 批次 + 266–269 批次（2026-11-15：清模板写径 266/268、模板反派防御 267、pending 分组+伏笔 horizon+承诺归档 269，详见流水）+ **270（2026-11-15）：extract 提案 `attribute_id` 碰撞修复**——同 (entity,key,chapter) 多次观测 / character_updates × numerical_updates 跨族同 key / 非 ASCII key slug 塌缩，三条向量不再静默覆盖（seen 表幂等 + 含 value 哈希 ID 升级；ASCII 正常路径 ID 逐字不变；approved/rejected 语义不变）+ **271 DONE**（实模型抽检不漏不串）+ **272（2026-12-06）：mypy 纯类型层修复** @ `f54b133` + **273（2026-12-19）：review 专名只读噪音过滤**（虚词短语 / 数字时间碎片；真专名仍可见） |
+| **git tip（`main`）** | `811d0a6`（[PR #65](https://github.com/Bingtuu/Songyan/pull/65) squash：273 过滤 review 专名噪音。此前 `7d2a41e` 拆出潮信发现任务文件） |
+| **功能面** | M0–M4（@ `e5a33bd`）+ post-M4：248–257 + 263–265 批次 + 266–269 批次（2026-11-15：清模板写径 266/268、模板反派防御 267、pending 分组+伏笔 horizon+承诺归档 269，详见流水）+ **270（2026-11-15）：extract 提案 `attribute_id` 碰撞修复**——同 (entity,key,chapter) 多次观测 / character_updates × numerical_updates 跨族同 key / 非 ASCII key slug 塌缩，三条向量不再静默覆盖（seen 表幂等 + 含 value 哈希 ID 升级；ASCII 正常路径 ID 逐字不变；approved/rejected 语义不变）+ **271 DONE**（实模型抽检不漏不串）+ **272（2026-12-06）：mypy 纯类型层修复** @ `f54b133` + **273（2026-12-19）：review 专名只读噪音过滤**（虚词短语 / 数字时间碎片；真专名仍可见）+ **274（2026-12-19）：抽取召回**（未建档视角/对话角色进 pending 实体；events / clues / time_anchors 不再整类落空） |
 | **包版本** | 仍是 `0.5.0`（不 bump） |
 | **里程碑** | **M0–M4 代码验收全量 PASS；tech-m4 §9 清零；post-M4 A/C/B 闭环；265 dogfood 复测 PASS；266–269 批次 DONE 归档** |
-| **回归基线** | 默认收集 3698 passed / 2 skipped / 1 xpassed（基线 3694 + 273 新增 4）；`tests/cli` 371 全绿；ruff 零告警 |
-| **进行中** | 273 已在本 PR 交付，待 Mew COMMENT 后合入；274–277 仍为 TODO |
-| **下一闸门** | 273 合入后，推荐下一刀：[274](../tasks/274-补抽取角色与伏笔召回.md) 抽取召回。其后排队 [275](../tasks/275-修复create-project非TTY交互.md)–[277](../tasks/277-指路accept从文件用import.md) CLI 摩擦。task 258 仍仅 owner 可做。 |
-| **本 handoff** | 273 只读过滤 review 专名噪音已编码并归档任务文档，待 PR 合入；不改结算权威、确认入典路径、抽取提示词；包版本仍 `0.5.0` |
+| **回归基线** | 默认收集 3703 passed / 2 skipped / 1 xpassed（基线 3698 + 274 新增 5）；`tests/cli` 371 全绿；ruff 零告警 |
+| **进行中** | 274 已在本 PR 交付，待 Mew COMMENT 后合入；275–277 仍为 TODO |
+| **下一闸门** | 274 合入后，推荐下一刀：[275](../tasks/275-修复create-project非TTY交互.md) `create-project --no-seed` 非 TTY 交互。其后排队 [276](../tasks/276-补import确认回放yes旗标.md)–[277](../tasks/277-指路accept从文件用import.md) CLI 摩擦。task 258 仍仅 owner 可做。 |
+| **本 handoff** | 274 补抽取角色与伏笔召回已编码并归档任务文档，待 PR 合入；结算权威仍为 `untrusted_until_confirmed`，确认入典路径不变；包版本仍 `0.5.0` |
 
 硬约束（接手期间同样适用）：
 
@@ -151,6 +151,7 @@ songyan review --project-id TEXT --chapter INT [--json]
 - **2026-11-14 开章语义转正（task 263 @ `bdb5c39`）**：`chapter continue --chapter N` 显式开章——内联铺 empty head 替代 dogfood 里反复出现的 SQL seeding；跳跃/已 accepted 拒绝；真实模型复验一步开书（新项目 --chapter 1 → 3266 字草稿 ¥0.0314，无需 run 先跑）。
 - **2026-11-15 都市灵异清模板与 pending/伏笔过目批次（266–269，已归档 `tasks/done/`）**：266 角色/设定编辑 CLI（`character|setting list|edit|remove`；characters.archived 软删 + `profile_edit_history` 审计同事务；软删行从默认 list 与组装/名册/初始化出口消失；主角禁 remove exit 2；edit 命中软删行=复活，与 storyline 同口径）· 267 未出场且无 character_states 的模板反派只给符号档案（importance 0.2，不占硬顶不保送 0.8；已出场/有 states 保护不变，protagonist 不变）· 268 `create-project --no-seed`（跳过模板种子只建主角档案）+ 薄模板 `urban_horror`（无 seed.json）· 269 pending 分组过滤（`canon pending --chapter/--source/--kind`，entity 经「被过滤 attribute 引用」归组；`confirm/dismiss batch` 同族过滤，非 TTY 无 --yes exit 2，空集 exit 0 明示）+ urban `foreshadowing_horizon_floor=8` + `canon dismiss promise` 归档（幂等，出开放集/overdue/紧迫）+ `canon confirm promise-due`（未确认 expected 只是建议：结算不翻 due/overdue、不加「2 章内 +2 紧迫」）。代码 266 `8181771` / 267 `864d3c3` / 268 `74802be` / 269 `591a285`；全量 3689 passed + tests/cli 371 + ruff 绿。**升级先 `songyan doctor --init-db`**（characters.archived / foreshadowings.confirmed_due_chapter 窄加列，既有契约）；2 条钉旧口径测试（mark_overdue / urgency within_2）已随新口径改写。遗留：真人 dogfood 验证待人跑；选项 A 未决。
 - **2026-11-15 task 270 交付（已归档 `tasks/done/`）**：修复 extract 提案 `attribute_id` 碰撞静默覆盖（代码 @ `510f79b`）。三条向量：同 settlement 同 (entity, key, chapter) 多次观测、character_updates × numerical_updates 跨族同 key（真实词表两边都有 `level`）、非 ASCII key/entity 经 `_slug` 塌缩成 `x`。修复（`_proposals.py`）：写入携带本次调用 `seen` 表——同 ID 同值幂等跳过；ASCII base ID 被不同 value 占用 → 升级「base + entity/key/value 短哈希」ID（记 `extract_proposal_disambiguated`）；entity/key 非 ASCII → 恒走哈希 ID。哈希含 value，重跑幂等。兼容性：无碰撞 ASCII 正常路径 ID 逐字不变（锁测试）；approved/rejected 跳过语义不变（task 226）；settlement 表仍 `untrusted_until_confirmed` 可回溯。新增 5 测（`test_extract_proposal_collisions`）；受影响面回归（settlement_extractor / extract pending 族）182 passed 全绿。遗留：历史库中旧塌缩 ID（`x`）的 pending/rejected 行不迁移，与新哈希 ID 不互认（旧行本就异常数据，量极小）。
+- **2026-12-19 task 274 交付（已归档 `tasks/done/`，待 PR 合入）**：补抽取角色与伏笔召回。工艺卡 `settlement_extractor` 1.0.5 要求未建档视角人物、对手戏与具名对话对象（含 AI）进入 `new_characters`，并输出 events / clues / time_anchors。`new_characters` 与这三类叙事项映射为 pending 提案；确认前不进 Canon。同等夹具 + mock 响应覆盖潮信记录中的乔迟 / 老白 / 司辰与「四句旋律」、温热尸体、梦游人群、潮汐节律异常、种子舱升温。漏抽仍可由人 `canon edit` 补。未改 273 过滤、确认入典路径；无付费 LLM。
 
 标识与助手交接：[HANDOFF-mew.md](HANDOFF-mew.md)。书稿不入库。
 
@@ -170,7 +171,7 @@ songyan review --project-id TEXT --chapter INT [--json]
 
 ## 维护者下一步
 
-1. **当前 tip `7d2a41e`（#64 拆出潮信任务文件）。** M0–M4 代码验收全量 **PASS**；tech-m4 §9 清零；248–272 已归档。273 过滤 review 专名噪音已在本 PR 交付，待合入。其后排队 274、275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。没有任务文件不口头开工。
+1. **当前 tip `811d0a6`（273 squash 进 main）。** M0–M4 代码验收全量 **PASS**；tech-m4 §9 清零；248–273 已归档。274 补抽取角色与伏笔召回已在本 PR 交付，待合入。其后排队 275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。没有任务文件不口头开工。
 2. 不改结算权威；不大 PR；不 bump；不声称 V1.0 完成。
 3. owner 本地接手期间：以本页 + tech-m3 / tech-m4 为准；助手侧默认待命，不抢开「以后」清单。
 

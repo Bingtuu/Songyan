@@ -145,6 +145,9 @@ from songyan.models.score_card import ChapterScoreCard, DimensionScore, ScoreFla
 from songyan.models.settlement import (
     CharacterUpdate,
     Decrement,
+    ExtractedClue,
+    ExtractedEvent,
+    ExtractedTimeAnchor,
     ForeshadowingUpdate,
     Increment,
     NewCharacter,
@@ -295,6 +298,9 @@ __all__ = [
     "NumericalUpdate",
     "Increment",
     "Decrement",
+    "ExtractedEvent",
+    "ExtractedClue",
+    "ExtractedTimeAnchor",
     # Phase 5 新增
     "StyleSample",
     # V12 startup supervision spec
