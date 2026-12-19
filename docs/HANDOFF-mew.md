@@ -21,9 +21,15 @@ owner：Bingtuu。包 tip **v0.5**（`0.5.0`）。「V1.0」是产品代际名�
 - **269 pending 分组 + 伏笔 horizon + 承诺归档**（`591a285`）：`canon pending --chapter/--source/--kind`（entity 经引用归组）+ `confirm/dismiss batch` 同族过滤（非 TTY 无 --yes exit 2）；urban `foreshadowing_horizon_floor=8`；`canon dismiss promise` 归档（幂等，出开放集/overdue/紧迫）+ `canon confirm promise-due`（人确认到期日，未确认 expected 只是建议：不翻 overdue、不加 +2 紧迫）。
 - 回归：默认收集 3689 passed / 2 skipped / 1 xpassed（基线 3663 + 本批新增/口径更新）；tests/cli 371 全绿（基线 339）；ruff 零告警。**升级提醒：旧库先 `songyan doctor --init-db`**（characters.archived / foreshadowings.confirmed_due_chapter 窄加列，既有契约；2 条钉旧口径的测试已随口径更新改写）。
 
-**下一刀（均需 owner 侧动作，助手默认待命）**：① owner 真人 dogfood 写一章（266–269 的实模型验收输入，建议都市灵异 urban_horror 起步）；② ~~选项 A~~ **已拍板不做（2026-11-15，owner 确认）**——B（265 定向注入）已消除裸奔，A 的残余价值只剩章节级 target_events/hooks 自动规划，与「人主导 + B12 轻量短环」相悖且每章 +¥0.02–0.05；③ ~~实模型抽检 1–2 章看是否再漏模板~~ **271 已 DONE（2026-11-27）**：urban_horror / urban 两模板原生开书抽检 PASS 不漏不串（¥0.0628），265 story_brief 注入与 267 反派衰减实模型实锤。
+**272 已 DONE 归档（2026-12-06）**：main CI mypy 54 errors 纯类型层修复，squash 进 `main` 为 `f54b133`（[PR #63](https://github.com/Bingtuu/Songyan/pull/63)）；合入后 CI [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 绿。不改运行时行为、结算权威（`untrusted_until_confirmed`）、CLI 文案或包版本 `0.5.0`。归档：[tasks/done/272](../tasks/done/272-修复main-ci-mypy.md)。
 
-**dogfood 进行中（2026-11-28，《潮信》第 1 章）**：owner 供稿，助手 scratch 库跑通先稿后典全链路（import→replay ¥0.0332；review 0 硬伤 0 警告；check 通过；5 实体 + 8 属性 pending 质量良好）。暴露 2 个产品发现（专名启发式噪音淹没信号 / 抽取漏非主角角色与全部伏笔提案）+ 4 处 CLI 摩擦（create-project --no-seed 非 TTY 强制 10 问、accept --from-file 错误提示不指路 import、segment 只认「第N章」标题、import confirm/replay 无 --yes），详见 [docs/experiments/2026-11-28-chaoxin-ch1-import.md](experiments/2026-11-28-chaoxin-ch1-import.md)。待 owner：pending 提案逐条确认（助手可代跑）或先立项修发现。未建任务文件，不口头开工。
+**下一刀（推荐，编码尚未开工）**：task 273 过滤 review 专名噪音（只读启发式：最短长度 / 词频 / 停用词；不改结算权威、确认入典路径、抽取提示词；除该启发式的 review 输出外不改 CLI 文案）。依据 [docs/experiments/2026-11-28-chaoxin-ch1-import.md](experiments/2026-11-28-chaoxin-ch1-import.md) 发现 1（第 1 章 116 个「未登记专名」，多为「一下/一个」类碎片）。无编码进行中。包版本仍 `0.5.0`。
+
+**其后排队（均为 TODO，勿并进 273）**：274 补抽取角色与伏笔召回（会动抽取提示词：乔迟 / 老白 / 司辰，以及 events / clues / time_anchors 空提案）；CLI 摩擦按优先级 275 `create-project --no-seed` 非 TTY 仍逼问 10 字段（含已传 `--title` 仍问标题）→ 276 `import confirm` / `replay` 缺 `--yes`（与 269 非 TTY `--yes` exit 2 口径不一致）→ 277 `chapter accept --from-file` 报错未指路 import。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
+
+**task 258** 仍仅 owner 可做（W2 dogfood），助手不改其范围。
+
+**《潮信》第 1 章 dogfood 记录（2026-11-28）**：owner 供稿，助手 scratch 库跑通先稿后典全链路（import→replay ¥0.0332；review 0 硬伤 0 警告；check 通过；5 实体 + 8 属性 pending 质量良好）。发现与 CLI 摩擦已拆成 273–277，不再处于「未建任务文件」。pending 提案逐条确认仍待 owner（助手可代跑）。选项 A 已拍板不做（2026-11-15）；271 已 DONE（2026-11-27，两模板原生开书抽检 PASS 不漏不串，¥0.0628）。
 
 **task 265 已 DONE 归档（2026-11-15）**：context 断链修复（owner 拍板选项 B）——writer 卡 1.1.2 注入故事定向（story_brief/角色名册/世界观设定，断链 C2/C3/C4）；`chapter continue` 四路定向全空可见提醒（`orientation_notice`，不越 B12）；`storyline edit outline --core-hook/--protagonist-background`（C5）；抽卡字数门 `quality_flag=short`（F9）；`--title` 回显（F3）。代码 @ `43eca48`；dogfood 复测 PASS（`.tmp/dogfood-265-末班电梯-003233/`：纯 CLI storyline、零 canon 预置，ch1 2726 字 ¥0.0245 恐怖要素全命中零泄漏）；回归：默认收集 3663 passed，tests/cli 339 全绿，ruff 零告警。评估文档：[docs/experiments/265-context-disconnect-eval.md](experiments/265-context-disconnect-eval.md)；归档：[tasks/done/265](../tasks/done/265-context-disconnect.md)。
 
@@ -81,7 +87,7 @@ M1 代码验收（步 1–5 + tech-m1 §6–7）在 `main` `69d7ece`：**PASS**�
 | M4 步 3 | 已提交 `23bd3f3`（`chapter continue`）；[tasks/done/240-m4-step3-chapter-continue.md](../tasks/done/240-m4-step3-chapter-continue.md) |
 | M4 步 4 | 已提交 `b857e8b`（`review` 只读共审）；[tasks/done/241-m4-step4-review.md](../tasks/done/241-m4-step4-review.md) |
 | M4 步 5 + §6–7 验收 | 步 5 已提交 `e5a33bd`（W2 连走集成测试 + `today` M4 文案）；**§6–7 PASS @ `e5a33bd`**（[tasks/done/242-m4-step5-closure.md](../tasks/done/242-m4-step5-closure.md) · [tasks/done/243-m4-code-acceptance.md](../tasks/done/243-m4-code-acceptance.md)） |
-| 当前任务 | 无进行中。**271 实模型抽检 DONE 已归档**（两模板原生开书不漏不串 ¥0.0628）；此前 270 extract 碰撞修复已归档。待 owner：真人 dogfood 写一章（266–269 实模型验收） |
+| 当前任务 | 无编码进行中。**272 DONE 已归档**（`f54b133`，合入后 CI [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 绿）。下一推荐刀：273 过滤 review 专名噪音。其后排队 274、275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
 | 架构方向 | [adr/0001-plan-first-facts.md](adr/0001-plan-first-facts.md) |
 | 工程现状 | [STATUS.md](STATUS.md) |
 | 阶段 A–C | [ROADMAP-plan-first.md](ROADMAP-plan-first.md)（CLOSED 短指针；全文在 archive，日常不要加载） |
