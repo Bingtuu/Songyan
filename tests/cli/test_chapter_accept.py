@@ -182,6 +182,23 @@ def test_no_head_exit_2(runner: CliRunner, accept_db: Path) -> None:
     assert result.exit_code == 2
 
 
+def test_from_file_without_working_draft_points_to_import(
+    runner: CliRunner, accept_db: Path
+) -> None:
+    """外部书稿不能走 accept --from-file；无工作稿时 exit 2 并指路 import。"""
+    manuscript = accept_db.parent / "external-manuscript.txt"
+    manuscript.write_text("外部书稿：潮信第一章正文。", encoding="utf-8")
+    result = _invoke_accept(runner, "--from-file", str(manuscript))
+    assert result.exit_code == 2, result.output
+    message = result.stderr or result.output
+    assert "import" in message
+    assert "工作稿" in message
+    versions = asyncio.run(ChapterVersionRepository().list_by_chapter(_PROJECT, 1))
+    assert versions == []
+    head = asyncio.run(ChapterHeadRepository().get(_PROJECT, 1))
+    assert head is None
+
+
 def test_head_without_current_version_exit_2(
     runner: CliRunner, accept_db: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -44,6 +44,28 @@ class ChapterFileError(SongyanError):
     exit_code = 1
 
 
+def _nothing_to_accept_message(
+    chapter_number: int,
+    *,
+    missing_head: bool,
+    from_file: Path | None,
+) -> str:
+    """无可确认稿文案。``--from-file`` 且无工作稿时指路 import，不把 accept 扩成外部稿写径。"""
+    if missing_head:
+        message = (
+            f"章 {chapter_number} 无工作稿（chapter_heads 无该行）；"
+            f"请先通过 continue / variant pick 产生工作稿"
+        )
+    else:
+        message = f"章 {chapter_number} 的 current_version_id 为空，无可确认稿"
+    if from_file is not None:
+        message += (
+            "。`--from-file` 只确认已有工作稿的外置编辑稿；"
+            "外部书稿请走 import"
+        )
+    return message
+
+
 @dataclass(frozen=True)
 class AcceptOutcome:
     """``accept_chapter`` 结果。"""
@@ -75,8 +97,9 @@ async def accept_chapter(
     head = await head_repo.get(project_id, chapter_number)
     if head is None:
         raise NothingToAcceptError(
-            f"章 {chapter_number} 无工作稿（chapter_heads 无该行）；"
-            f"请先通过 continue / variant pick 产生工作稿"
+            _nothing_to_accept_message(
+                chapter_number, missing_head=True, from_file=from_file
+            )
         )
     if head.status == "accepted":
         raise AlreadyAcceptedError(
@@ -85,7 +108,9 @@ async def accept_chapter(
         )
     if not head.current_version_id:
         raise NothingToAcceptError(
-            f"章 {chapter_number} 的 current_version_id 为空，无可确认稿"
+            _nothing_to_accept_message(
+                chapter_number, missing_head=False, from_file=from_file
+            )
         )
 
     edited_content: str | None = None
