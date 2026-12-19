@@ -4,18 +4,18 @@
 
 包版本 **0.5.0**（owner 称之为 v0.5）。**V1.0** 是写作助手这一代的产品名，不是这个包版本。本页不打 git tag，也不改 `pyproject.toml`。
 
-## 接手节点（2026-12-06 Asia/Shanghai）
+## 接手节点（2026-12-19 Asia/Shanghai）
 
 | 项 | 值 |
 |----|----|
-| **git tip（`main`）** | `f54b133`（[PR #63](https://github.com/Bingtuu/Songyan/pull/63) squash：272 纯类型层修复 mypy 54 errors；合入后 CI [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 绿。此前 `647ebab` 潮信 ch1 导入记录） |
-| **功能面** | M0–M4（@ `e5a33bd`）+ post-M4：248–257 + 263–265 批次 + 266–269 批次（2026-11-15：清模板写径 266/268、模板反派防御 267、pending 分组+伏笔 horizon+承诺归档 269，详见流水）+ **270（2026-11-15）：extract 提案 `attribute_id` 碰撞修复**——同 (entity,key,chapter) 多次观测 / character_updates × numerical_updates 跨族同 key / 非 ASCII key slug 塌缩，三条向量不再静默覆盖（seen 表幂等 + 含 value 哈希 ID 升级；ASCII 正常路径 ID 逐字不变；approved/rejected 语义不变）+ **271 DONE**（实模型抽检不漏不串）+ **272（2026-12-06）：mypy 纯类型层修复** @ `f54b133` |
+| **git tip（`main`）** | `7d2a41e`（[PR #64](https://github.com/Bingtuu/Songyan/pull/64) 拆出潮信发现任务文件。此前 `f54b133` 为 272 mypy 纯类型层修复） |
+| **功能面** | M0–M4（@ `e5a33bd`）+ post-M4：248–257 + 263–265 批次 + 266–269 批次（2026-11-15：清模板写径 266/268、模板反派防御 267、pending 分组+伏笔 horizon+承诺归档 269，详见流水）+ **270（2026-11-15）：extract 提案 `attribute_id` 碰撞修复**——同 (entity,key,chapter) 多次观测 / character_updates × numerical_updates 跨族同 key / 非 ASCII key slug 塌缩，三条向量不再静默覆盖（seen 表幂等 + 含 value 哈希 ID 升级；ASCII 正常路径 ID 逐字不变；approved/rejected 语义不变）+ **271 DONE**（实模型抽检不漏不串）+ **272（2026-12-06）：mypy 纯类型层修复** @ `f54b133` + **273（2026-12-19）：review 专名只读噪音过滤**（虚词短语 / 数字时间碎片；真专名仍可见） |
 | **包版本** | 仍是 `0.5.0`（不 bump） |
 | **里程碑** | **M0–M4 代码验收全量 PASS；tech-m4 §9 清零；post-M4 A/C/B 闭环；265 dogfood 复测 PASS；266–269 批次 DONE 归档** |
-| **回归基线** | 默认收集 3694 passed / 2 skipped / 1 xpassed（基线 3689 + 270 新增 5）；`tests/cli` 371 全绿；ruff 零告警 |
-| **进行中** | 无（无编码进行中；272 已归档 `tasks/done/`；273–277 均为 TODO） |
-| **下一闸门** | 推荐下一刀：[273](../tasks/273-过滤review专名噪音.md) 过滤 review 专名噪音（只读启发式）。其后排队 [274](../tasks/274-补抽取角色与伏笔召回.md) 抽取召回、[275](../tasks/275-修复create-project非TTY交互.md)–[277](../tasks/277-指路accept从文件用import.md) CLI 摩擦。task 258 仍仅 owner 可做。 |
-| **本 handoff** | 272 squash 进 `main` 为 `f54b133`（合入后 CI 绿）；潮信发现已拆成 273–277（均为 TODO，无编码开工）；包版本仍 `0.5.0` |
+| **回归基线** | 默认收集 3698 passed / 2 skipped / 1 xpassed（基线 3694 + 273 新增 4）；`tests/cli` 371 全绿；ruff 零告警 |
+| **进行中** | 273 已在本 PR 交付，待 Mew COMMENT 后合入；274–277 仍为 TODO |
+| **下一闸门** | 273 合入后，推荐下一刀：[274](../tasks/274-补抽取角色与伏笔召回.md) 抽取召回。其后排队 [275](../tasks/275-修复create-project非TTY交互.md)–[277](../tasks/277-指路accept从文件用import.md) CLI 摩擦。task 258 仍仅 owner 可做。 |
+| **本 handoff** | 273 只读过滤 review 专名噪音已编码并归档任务文档，待 PR 合入；不改结算权威、确认入典路径、抽取提示词；包版本仍 `0.5.0` |
 
 硬约束（接手期间同样适用）：
 
@@ -170,7 +170,7 @@ songyan review --project-id TEXT --chapter INT [--json]
 
 ## 维护者下一步
 
-1. **当前 tip `f54b133`（272 squash 进 main；合入后 CI [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 绿）。** M0–M4 代码验收全量 **PASS**；tech-m4 §9 清零；248–272 已归档。无编码进行中。下一推荐刀 = 273 过滤 review 专名噪音（只读启发式）；其后排队 274、275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。没有任务文件不口头开工。
+1. **当前 tip `7d2a41e`（#64 拆出潮信任务文件）。** M0–M4 代码验收全量 **PASS**；tech-m4 §9 清零；248–272 已归档。273 过滤 review 专名噪音已在本 PR 交付，待合入。其后排队 274、275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。没有任务文件不口头开工。
 2. 不改结算权威；不大 PR；不 bump；不声称 V1.0 完成。
 3. owner 本地接手期间：以本页 + tech-m3 / tech-m4 为准；助手侧默认待命，不抢开「以后」清单。
 

@@ -23,9 +23,9 @@ owner：Bingtuu。包 tip **v0.5**（`0.5.0`）。「V1.0」是产品代际名�
 
 **272 已 DONE 归档（2026-12-06）**：main CI mypy 54 errors 纯类型层修复，squash 进 `main` 为 `f54b133`（[PR #63](https://github.com/Bingtuu/Songyan/pull/63)）；合入后 CI [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 绿。不改运行时行为、结算权威（`untrusted_until_confirmed`）、CLI 文案或包版本 `0.5.0`。归档：[tasks/done/272](../tasks/done/272-修复main-ci-mypy.md)。
 
-**下一刀（推荐，编码尚未开工）**：task 273 过滤 review 专名噪音（只读启发式：最短长度 / 词频 / 停用词；不改结算权威、确认入典路径、抽取提示词；除该启发式的 review 输出外不改 CLI 文案）。依据 [docs/experiments/2026-11-28-chaoxin-ch1-import.md](experiments/2026-11-28-chaoxin-ch1-import.md) 发现 1（第 1 章 116 个「未登记专名」，多为「一下/一个」类碎片）。无编码进行中。包版本仍 `0.5.0`。
+**273 已编码归档（2026-12-19，待 PR 合入）**：`review` 专名启发式增加只读噪音过滤。CJK 仍取 2-4 字、≥3 次；在原虚词字表之外丢掉常见虚词短语（含潮信记录中的「一下/一个/不是」）、含这些短语的碎片，以及「六小时十」类数字时间碎片。长词吸收仍先做，避免漏出更短切片。实验记录中的真专名 乔迟/望舒站/司辰/渊穹/汇昌/老白/蜃港市 仍可见。不改结算权威（`untrusted_until_confirmed`）、确认入典路径、抽取提示词；除命中变少外不改 CLI 文案。测试：`tests/plan_checks/test_proper_noun_noise_filter.py`。回归：默认收集 3698 passed / 2 skipped / 1 xpassed；tests/cli 371 全绿；ruff / mypy 绿。包版本仍 `0.5.0`。归档：[tasks/done/273](../tasks/done/273-过滤review专名噪音.md)。
 
-**其后排队（均为 TODO，勿并进 273）**：274 补抽取角色与伏笔召回（会动抽取提示词：乔迟 / 老白 / 司辰，以及 events / clues / time_anchors 空提案）；CLI 摩擦按优先级 275 `create-project --no-seed` 非 TTY 仍逼问 10 字段（含已传 `--title` 仍问标题）→ 276 `import confirm` / `replay` 缺 `--yes`（与 269 非 TTY `--yes` exit 2 口径不一致）→ 277 `chapter accept --from-file` 报错未指路 import。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
+**下一刀（推荐，编码尚未开工）**：task 274 补抽取角色与伏笔召回（会动抽取提示词：乔迟 / 老白 / 司辰，以及 events / clues / time_anchors 空提案）。其后 CLI 摩擦按优先级 275 `create-project --no-seed` 非 TTY 仍逼问 10 字段（含已传 `--title` 仍问标题）→ 276 `import confirm` / `replay` 缺 `--yes`（与 269 非 TTY `--yes` exit 2 口径不一致）→ 277 `chapter accept --from-file` 报错未指路 import。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
 
 **task 258** 仍仅 owner 可做（W2 dogfood），助手不改其范围。
 
@@ -87,7 +87,7 @@ M1 代码验收（步 1–5 + tech-m1 §6–7）在 `main` `69d7ece`：**PASS**�
 | M4 步 3 | 已提交 `23bd3f3`（`chapter continue`）；[tasks/done/240-m4-step3-chapter-continue.md](../tasks/done/240-m4-step3-chapter-continue.md) |
 | M4 步 4 | 已提交 `b857e8b`（`review` 只读共审）；[tasks/done/241-m4-step4-review.md](../tasks/done/241-m4-step4-review.md) |
 | M4 步 5 + §6–7 验收 | 步 5 已提交 `e5a33bd`（W2 连走集成测试 + `today` M4 文案）；**§6–7 PASS @ `e5a33bd`**（[tasks/done/242-m4-step5-closure.md](../tasks/done/242-m4-step5-closure.md) · [tasks/done/243-m4-code-acceptance.md](../tasks/done/243-m4-code-acceptance.md)） |
-| 当前任务 | 无编码进行中。**272 DONE 已归档**（`f54b133`，合入后 CI [run 47595370088](https://github.com/Bingtuu/Songyan/actions/runs/47595370088) 绿）。下一推荐刀：273 过滤 review 专名噪音。其后排队 274、275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
+| 当前任务 | **273 已编码归档，待 PR 合入**（review 专名只读噪音过滤）。下一推荐刀：274 抽取召回。其后排队 275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
 | 架构方向 | [adr/0001-plan-first-facts.md](adr/0001-plan-first-facts.md) |
 | 工程现状 | [STATUS.md](STATUS.md) |
 | 阶段 A–C | [ROADMAP-plan-first.md](ROADMAP-plan-first.md)（CLOSED 短指针；全文在 archive，日常不要加载） |
