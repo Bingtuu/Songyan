@@ -105,6 +105,29 @@ def cli() -> None:
     configure_logging(settings.log_level, file_level=settings.log_file_level)
 
 
+def _stdin_isatty() -> bool:
+    """独立小函数便于测试 monkeypatch（task 275；口径同 269）。"""
+    import sys
+
+    return sys.stdin.isatty()
+
+
+# 非 TTY 跳过问卷时的默认项目设定（与交互提示缺省对齐；主角名非空以便建档）
+_SCRIPT_CREATE_DEFAULTS: dict[str, str | int] = {
+    "genre_id": "scifi",
+    "mode_id": "webnovel",
+    "protagonist_name": "主角",
+    "protagonist_background": "",
+    "core_hook": "",
+    "target_reader_expectation": "",
+    "target_word_count": 100_000,
+    "tone": "热血",
+    "estimated_chapters": 30,
+    "words_per_chapter": 3000,
+    "story_structure": "free",
+}
+
+
 def _select_mode() -> str:
     """交互式选择创作模式，返回 mode_id."""
     modes = list_creative_mode_profiles()
@@ -447,30 +470,57 @@ def profile_rollback(genre: str, history_id: str, json_output: bool) -> None:
             click.echo(f"history_id: {result.history.history_id}")
 
 
-async def _create_project_async(outline_file: str | None = None) -> tuple[str, ProjectSetting]:
+async def _create_project_async(
+    outline_file: str | None = None,
+    *,
+    title: str | None = None,
+    use_defaults: bool = False,
+) -> tuple[str, ProjectSetting]:
     """异步执行项目创建逻辑.
 
     Args:
         outline_file: 可选的全书大纲 JSON 文件路径。缺省（None）时项目创建行为
             与现状完全一致，不写任何叙事骨架表。
+        title: 已由 ``--title`` 传入的书名；有值时不再追问标题。
+        use_defaults: 非交互跳过 10 字段问卷，落入脚本默认设定。
     """
     await init_schema()
 
-    mode_id = _select_mode()
-    genre_id = _select_genre()
-    title = click.prompt("项目标题", default="", show_default=False)
-    protagonist_name = click.prompt("主角姓名")
-    protagonist_background = click.prompt("主角背景（可选）", default="", show_default=False)
-    core_hook = click.prompt("核心钩子（可选）", default="", show_default=False)
-    target_reader_expectation = click.prompt("目标读者预期（可选）", default="", show_default=False)
-    target_word_count = click.prompt("目标字数", default=100_000, type=int)
-    tone = click.prompt("基调", default="热血")
+    if use_defaults:
+        mode_id = str(_SCRIPT_CREATE_DEFAULTS["mode_id"])
+        genre_id = str(_SCRIPT_CREATE_DEFAULTS["genre_id"])
+        resolved_title = title or ""
+        protagonist_name = str(_SCRIPT_CREATE_DEFAULTS["protagonist_name"])
+        protagonist_background = str(_SCRIPT_CREATE_DEFAULTS["protagonist_background"])
+        core_hook = str(_SCRIPT_CREATE_DEFAULTS["core_hook"])
+        target_reader_expectation = str(_SCRIPT_CREATE_DEFAULTS["target_reader_expectation"])
+        target_word_count = int(_SCRIPT_CREATE_DEFAULTS["target_word_count"])
+        tone = str(_SCRIPT_CREATE_DEFAULTS["tone"])
+        estimated_chapters = int(_SCRIPT_CREATE_DEFAULTS["estimated_chapters"])
+        words_per_chapter = int(_SCRIPT_CREATE_DEFAULTS["words_per_chapter"])
+        story_structure = str(_SCRIPT_CREATE_DEFAULTS["story_structure"])
+        sub_genre_id = None
+    else:
+        mode_id = _select_mode()
+        genre_id = _select_genre()
+        if title:
+            resolved_title = title
+        else:
+            resolved_title = click.prompt("项目标题", default="", show_default=False)
+        protagonist_name = click.prompt("主角姓名")
+        protagonist_background = click.prompt("主角背景（可选）", default="", show_default=False)
+        core_hook = click.prompt("核心钩子（可选）", default="", show_default=False)
+        target_reader_expectation = click.prompt(
+            "目标读者预期（可选）", default="", show_default=False
+        )
+        target_word_count = click.prompt("目标字数", default=100_000, type=int)
+        tone = click.prompt("基调", default="热血")
 
-    # Phase 8a: 新增种子配置
-    estimated_chapters = click.prompt("预估总章数", default=30, type=int)
-    words_per_chapter = click.prompt("每章目标字数", default=3000, type=int)
-    story_structure = _select_story_structure()
-    sub_genre_id = _select_sub_genre(genre_id)
+        # Phase 8a: 新增种子配置
+        estimated_chapters = click.prompt("预估总章数", default=30, type=int)
+        words_per_chapter = click.prompt("每章目标字数", default=3000, type=int)
+        story_structure = _select_story_structure()
+        sub_genre_id = _select_sub_genre(genre_id)
 
     # 自动推导 arc_boundaries
     arc_boundaries: list[int] = []
@@ -480,7 +530,7 @@ async def _create_project_async(outline_file: str | None = None) -> tuple[str, P
         arc_boundaries_auto = bool(arc_boundaries)
 
     project = ProjectSetting(
-        title=title,
+        title=resolved_title,
         genre_id=genre_id,
         mode_id=mode_id,
         protagonist_name=protagonist_name,
@@ -567,17 +617,33 @@ async def _apply_title(project_id: str, title: str) -> None:
     default=False,
     help="task 268：跳过模板种子（配角/设定/大纲），只建主角档案与项目设定",
 )
+@click.option(
+    "--yes",
+    is_flag=True,
+    default=False,
+    help="跳过交互问卷，使用默认项目设定（脚本/非交互）",
+)
 def create_project(
-    outline_file: str | None, template_id: str | None, title: str | None, no_seed: bool
+    outline_file: str | None,
+    template_id: str | None,
+    title: str | None,
+    no_seed: bool,
+    yes: bool,
 ) -> None:
-    """交互式创建小说项目，或 --template 使用模板."""
+    """交互式创建小说项目，或 --template 使用模板。非交互可用 --no-seed / --yes 跳过问卷."""
     try:
         if template_id:
             project_id, project = asyncio.run(
                 _create_project_from_template(template_id, outline_file, no_seed=no_seed)
             )
         else:
-            project_id, project = asyncio.run(_create_project_async(outline_file))
+            # 非 TTY：--no-seed 或 --yes 走默认路径，不再逼问 10 字段
+            use_defaults = yes or (no_seed and not _stdin_isatty())
+            project_id, project = asyncio.run(
+                _create_project_async(
+                    outline_file, title=title, use_defaults=use_defaults
+                )
+            )
         if title:
             asyncio.run(_apply_title(project_id, title))
             # task 265 S5：回显打印应用后的书名，不得回退模板默认名

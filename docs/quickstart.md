@@ -119,6 +119,8 @@ songyan doctor --json --init-db
 songyan create-project --template xuanhuan
 ```
 
+无模板、脚本或非交互环境可用 `songyan create-project --no-seed --title <书名>`（或加 `--yes`）按默认设定建项，不再进入逐字段问卷。
+
 输出中会出现：
 
 ```text
