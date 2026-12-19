@@ -2,9 +2,9 @@
 
 ingest   → 创建导入项目（projects + 主角 characters，指纹登记）
 segment  → 规则切分源文件，产出可审查的章节边界清单
-confirm  → 人工确认清单（回放闸门）
+confirm  → 人工确认清单（回放闸门；非 TTY 须 --yes）
 status   → 查看清单状态与回放闸门判定（退出码 0=可回放, 1=不可）
-replay   → 逐章回放 settlement（幂等断点续跑，存在失败章时退出码 1）
+replay   → 逐章回放 settlement（幂等断点续跑，存在失败章时退出码 1；非 TTY 须 --yes）
 synthesize → 全书级归纳审查（只读汇总 + 人工确认闸门，不调用 LLM）
 publish  → 人工验收后置 lifecycle_status='active'（重复执行为幂等提示）
 """
@@ -33,6 +33,31 @@ from songyan.services.import_segment_service import (
     write_segment_artifacts,
 )
 from songyan.utils.hashing import sha256_file
+
+
+def _stdin_isatty() -> bool:
+    """独立小函数便于测试 monkeypatch（口径同 task 269）。"""
+    import sys
+
+    return sys.stdin.isatty()
+
+
+class ImportYesGateReject(click.ClickException):
+    """人取消 / 非交互缺 --yes — exit 2。"""
+
+    exit_code = 2
+
+
+def _require_yes_gate(*, yes: bool, note: str, prompt: str, cancel_msg: str) -> None:
+    """摘要 → --yes 跳过 → 非 TTY 拒绝 exit 2 → 交互 y/N。"""
+    if yes:
+        click.echo(f"{note}（--yes 跳过确认）", err=True)
+        return
+    if not _stdin_isatty():
+        raise ImportYesGateReject(f"{note}；非交互环境须显式 --yes 才会执行")
+    click.echo(note, err=True)
+    if not click.confirm(prompt, default=False):
+        raise ImportYesGateReject(cancel_msg)
 
 
 @click.group(name="import")
@@ -197,8 +222,15 @@ def import_segment_cmd(source: Path, output: Path, token_budget: int) -> None:
     required=True,
     help="manifest.json 路径",
 )
-def import_confirm_cmd(manifest_path: Path) -> None:
-    """人工确认切分清单（确认后回放闸门放行）."""
+@click.option("--yes", is_flag=True, help="跳过交互确认（脚本/CI 用）")
+def import_confirm_cmd(manifest_path: Path, yes: bool) -> None:
+    """人工确认切分清单（确认后回放闸门放行）。非 TTY 须 --yes。"""
+    _require_yes_gate(
+        yes=yes,
+        note="确认切分清单后回放闸门将放行",
+        prompt="确认切分清单？",
+        cancel_msg="已取消确认切分清单",
+    )
     try:
         confirmed = confirm_manifest(manifest_path)
     except SongyanError as exc:
@@ -255,14 +287,23 @@ def import_status_cmd(manifest_path: Path) -> None:
     default=None,
     help="复用既有回放 run_id（断点续跑归并到同一 run）",
 )
+@click.option("--yes", is_flag=True, help="跳过交互确认（脚本/CI 用）")
 def import_replay_cmd(
     project_id: str,
     manifest_path: Path,
     chapters: str | None,
     run_id: str | None,
+    yes: bool,
 ) -> None:
-    """对已确认清单逐章回放 settlement.存在失败章时退出码 1."""
+    """对已确认清单逐章回放 settlement.存在失败章时退出码 1.非 TTY 须 --yes."""
     from songyan.services.import_replay_service import replay_import
+
+    _require_yes_gate(
+        yes=yes,
+        note=f"将对项目 {project_id} 回放已确认清单",
+        prompt="确认开始回放？",
+        cancel_msg="已取消回放",
+    )
 
     chapter_set: set[int] | None = None
     if chapters is not None:
