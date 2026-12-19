@@ -25,9 +25,11 @@ owner：Bingtuu。包 tip **v0.5**（`0.5.0`）。「V1.0」是产品代际名�
 
 **273 已 DONE 归档（2026-12-19）**：`review` 专名启发式增加只读噪音过滤，squash 进 `main` 为 `811d0a6`（[PR #65](https://github.com/Bingtuu/Songyan/pull/65)）。CJK 仍取 2-4 字、≥3 次；在原虚词字表之外丢掉常见虚词短语（含潮信记录中的「一下/一个/不是」）、含这些短语的碎片，以及「六小时十」类数字时间碎片。长词吸收仍先做，避免漏出更短切片。实验记录中的真专名 乔迟/望舒站/司辰/渊穹/汇昌/老白/蜃港市 仍可见。不改结算权威（`untrusted_until_confirmed`）、确认入典路径、抽取提示词；除命中变少外不改 CLI 文案。测试：`tests/plan_checks/test_proper_noun_noise_filter.py`。归档：[tasks/done/273](../tasks/done/273-过滤review专名噪音.md)。
 
-**274 已编码归档（2026-12-19，待 PR 合入）**：补抽取角色与伏笔召回。`settlement_extractor` 工艺卡 1.0.5 要求未建档视角人物、对手戏与具名对话对象（含 AI）进入 `new_characters`，并输出 events / clues / time_anchors；这三类与新角色映射为 pending 提案，确认前不进 Canon。同等夹具 + mock 响应覆盖潮信记录中的乔迟 / 老白 / 司辰，以及「四句旋律」、温热尸体、梦游人群、潮汐节律异常、种子舱升温。漏抽仍可由人 `canon edit` 补。不改结算权威（`untrusted_until_confirmed`）、确认入典路径、273 专名过滤。测试：`tests/settlement_extractor/test_extract_character_clue_recall.py`。回归：默认收集 3703 passed / 2 skipped / 1 xpassed；tests/cli 371 全绿；ruff / mypy 绿。包版本仍 `0.5.0`。归档：[tasks/done/274](../tasks/done/274-补抽取角色与伏笔召回.md)。
+**274 已 DONE 归档（2026-12-19）**：补抽取角色与伏笔召回，squash 进 `main` 为 `932662a`（[PR #66](https://github.com/Bingtuu/Songyan/pull/66)）。`settlement_extractor` 工艺卡 1.0.5 要求未建档视角人物、对手戏与具名对话对象（含 AI）进入 `new_characters`，并输出 events / clues / time_anchors；这三类与新角色映射为 pending 提案，确认前不进 Canon。同等夹具 + mock 响应覆盖潮信记录中的乔迟 / 老白 / 司辰，以及「四句旋律」、温热尸体、梦游人群、潮汐节律异常、种子舱升温。漏抽仍可由人 `canon edit` 补。不改结算权威（`untrusted_until_confirmed`）、确认入典路径、273 专名过滤。测试：`tests/settlement_extractor/test_extract_character_clue_recall.py`。归档：[tasks/done/274](../tasks/done/274-补抽取角色与伏笔召回.md)。
 
-**下一刀（推荐，编码尚未开工）**：task 275 `create-project --no-seed` 非 TTY 仍逼问 10 字段（含已传 `--title` 仍问标题）。其后 CLI 摩擦 276 `import confirm` / `replay` 缺 `--yes`（与 269 非 TTY `--yes` exit 2 口径不一致）→ 277 `chapter accept --from-file` 报错未指路 import。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
+**275 已编码归档（2026-12-19，待 PR 合入）**：修复 `create-project --no-seed` 非 TTY 仍逼问 10 字段。无模板时非交互 `--no-seed` 走默认设定建项，不再逐字段提问；已传 `--title` 不再追问。新增 `--yes` 作为脚本/非交互跳过旗标。TTY 下无 `--yes` 的 `--no-seed` 仍可交互。不改结算权威（`untrusted_until_confirmed`）。测试：`tests/cli/test_create_project_nontty.py`。回归：默认收集 3703 passed / 2 skipped / 1 xpassed；tests/cli 377 全绿；ruff / mypy 绿。包版本仍 `0.5.0`。归档：[tasks/done/275](../tasks/done/275-修复create-project非TTY交互.md)。
+
+**下一刀（推荐，编码尚未开工）**：task 276 `import confirm` / `replay` 缺 `--yes`（与 269 非 TTY `--yes` exit 2 口径不一致）。其后 277 `chapter accept --from-file` 报错未指路 import。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
 
 **task 258** 仍仅 owner 可做（W2 dogfood），助手不改其范围。
 
@@ -89,7 +91,7 @@ M1 代码验收（步 1–5 + tech-m1 §6–7）在 `main` `69d7ece`：**PASS**�
 | M4 步 3 | 已提交 `23bd3f3`（`chapter continue`）；[tasks/done/240-m4-step3-chapter-continue.md](../tasks/done/240-m4-step3-chapter-continue.md) |
 | M4 步 4 | 已提交 `b857e8b`（`review` 只读共审）；[tasks/done/241-m4-step4-review.md](../tasks/done/241-m4-step4-review.md) |
 | M4 步 5 + §6–7 验收 | 步 5 已提交 `e5a33bd`（W2 连走集成测试 + `today` M4 文案）；**§6–7 PASS @ `e5a33bd`**（[tasks/done/242-m4-step5-closure.md](../tasks/done/242-m4-step5-closure.md) · [tasks/done/243-m4-code-acceptance.md](../tasks/done/243-m4-code-acceptance.md)） |
-| 当前任务 | **274 已编码归档，待 PR 合入**（抽取角色与伏笔召回）。下一推荐刀：275 `create-project` 非 TTY 交互。其后排队 276–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
+| 当前任务 | **275 已编码归档，待 PR 合入**（`create-project` 非 TTY 交互）。下一推荐刀：276 `import confirm` / `replay` 补 `--yes`。其后排队 277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
 | 架构方向 | [adr/0001-plan-first-facts.md](adr/0001-plan-first-facts.md) |
 | 工程现状 | [STATUS.md](STATUS.md) |
 | 阶段 A–C | [ROADMAP-plan-first.md](ROADMAP-plan-first.md)（CLOSED 短指针；全文在 archive，日常不要加载） |

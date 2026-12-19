@@ -8,14 +8,14 @@
 
 | 项 | 值 |
 |----|----|
-| **git tip（`main`）** | `811d0a6`（[PR #65](https://github.com/Bingtuu/Songyan/pull/65) squash：273 过滤 review 专名噪音。此前 `7d2a41e` 拆出潮信发现任务文件） |
-| **功能面** | M0–M4（@ `e5a33bd`）+ post-M4：248–257 + 263–265 批次 + 266–269 批次（2026-11-15：清模板写径 266/268、模板反派防御 267、pending 分组+伏笔 horizon+承诺归档 269，详见流水）+ **270（2026-11-15）：extract 提案 `attribute_id` 碰撞修复**——同 (entity,key,chapter) 多次观测 / character_updates × numerical_updates 跨族同 key / 非 ASCII key slug 塌缩，三条向量不再静默覆盖（seen 表幂等 + 含 value 哈希 ID 升级；ASCII 正常路径 ID 逐字不变；approved/rejected 语义不变）+ **271 DONE**（实模型抽检不漏不串）+ **272（2026-12-06）：mypy 纯类型层修复** @ `f54b133` + **273（2026-12-19）：review 专名只读噪音过滤**（虚词短语 / 数字时间碎片；真专名仍可见）+ **274（2026-12-19）：抽取召回**（未建档视角/对话角色进 pending 实体；events / clues / time_anchors 不再整类落空） |
+| **git tip（`main`）** | `932662a`（[PR #66](https://github.com/Bingtuu/Songyan/pull/66) squash：274 补抽取角色与伏笔召回。此前 `811d0a6` 为 273 专名噪音过滤） |
+| **功能面** | M0–M4（@ `e5a33bd`）+ post-M4：248–257 + 263–265 批次 + 266–269 批次（2026-11-15：清模板写径 266/268、模板反派防御 267、pending 分组+伏笔 horizon+承诺归档 269，详见流水）+ **270（2026-11-15）：extract 提案 `attribute_id` 碰撞修复**——同 (entity,key,chapter) 多次观测 / character_updates × numerical_updates 跨族同 key / 非 ASCII key slug 塌缩，三条向量不再静默覆盖（seen 表幂等 + 含 value 哈希 ID 升级；ASCII 正常路径 ID 逐字不变；approved/rejected 语义不变）+ **271 DONE**（实模型抽检不漏不串）+ **272（2026-12-06）：mypy 纯类型层修复** @ `f54b133` + **273（2026-12-19）：review 专名只读噪音过滤**（虚词短语 / 数字时间碎片；真专名仍可见）+ **274（2026-12-19）：抽取召回**（未建档视角/对话角色进 pending 实体；events / clues / time_anchors 不再整类落空）+ **275（2026-12-19）：`create-project` 非 TTY**（`--no-seed` 不再逼问 10 字段；已传 `--title` 不追问；`--yes` 可跳过问卷） |
 | **包版本** | 仍是 `0.5.0`（不 bump） |
 | **里程碑** | **M0–M4 代码验收全量 PASS；tech-m4 §9 清零；post-M4 A/C/B 闭环；265 dogfood 复测 PASS；266–269 批次 DONE 归档** |
-| **回归基线** | 默认收集 3703 passed / 2 skipped / 1 xpassed（基线 3698 + 274 新增 5）；`tests/cli` 371 全绿；ruff 零告警 |
-| **进行中** | 274 已在本 PR 交付，待 Mew COMMENT 后合入；275–277 仍为 TODO |
-| **下一闸门** | 274 合入后，推荐下一刀：[275](../tasks/275-修复create-project非TTY交互.md) `create-project --no-seed` 非 TTY 交互。其后排队 [276](../tasks/276-补import确认回放yes旗标.md)–[277](../tasks/277-指路accept从文件用import.md) CLI 摩擦。task 258 仍仅 owner 可做。 |
-| **本 handoff** | 274 补抽取角色与伏笔召回已编码并归档任务文档，待 PR 合入；结算权威仍为 `untrusted_until_confirmed`，确认入典路径不变；包版本仍 `0.5.0` |
+| **回归基线** | 默认收集 3703 passed / 2 skipped / 1 xpassed（与 274 持平；本刀新增在 `tests/cli`）；`tests/cli` 377 全绿（基线 371 + 275 新增 6）；ruff 零告警 |
+| **进行中** | 275 已在本 PR 交付，待 Mew COMMENT 后合入；276–277 仍为 TODO |
+| **下一闸门** | 275 合入后，推荐下一刀：[276](../tasks/276-补import确认回放yes旗标.md) `import confirm` / `replay` 补 `--yes`。其后排队 [277](../tasks/277-指路accept从文件用import.md)。task 258 仍仅 owner 可做。 |
+| **本 handoff** | 275 修复 `create-project --no-seed` 非 TTY 交互已编码并归档任务文档，待 PR 合入；结算权威仍为 `untrusted_until_confirmed`；包版本仍 `0.5.0` |
 
 硬约束（接手期间同样适用）：
 
@@ -171,7 +171,7 @@ songyan review --project-id TEXT --chapter INT [--json]
 
 ## 维护者下一步
 
-1. **当前 tip `811d0a6`（273 squash 进 main）。** M0–M4 代码验收全量 **PASS**；tech-m4 §9 清零；248–273 已归档。274 补抽取角色与伏笔召回已在本 PR 交付，待合入。其后排队 275–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。没有任务文件不口头开工。
+1. **当前 tip `932662a`（274 squash 进 main）。** M0–M4 代码验收全量 **PASS**；tech-m4 §9 清零；248–274 已归档。275 修复 `create-project` 非 TTY 交互已在本 PR 交付，待合入。其后排队 276–277。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。没有任务文件不口头开工。
 2. 不改结算权威；不大 PR；不 bump；不声称 V1.0 完成。
 3. owner 本地接手期间：以本页 + tech-m3 / tech-m4 为准；助手侧默认待命，不抢开「以后」清单。
 

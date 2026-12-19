@@ -112,7 +112,7 @@ songyan doctor --init-db
 songyan create-project --template scifi
 ```
 
-`create-project` 会打印 `project_id`。模板还有 `xuanhuan`、`wuxia`、`urban`、`urban_horror`（都市灵异薄模板）等；不想带模板班子时用 `--no-seed`（只建主角档案）。
+`create-project` 会打印 `project_id`。模板还有 `xuanhuan`、`wuxia`、`urban`、`urban_horror`（都市灵异薄模板）等；不想带模板班子时用 `--no-seed`（只建主角档案）。非交互环境里，`create-project --no-seed --title …` 或 `--yes` 会用默认设定建项，不再逐字段提问；已传的 `--title` 不会再问一遍。
 
 下面是**管线冒烟示例**，用来看引擎能不能跑完前三章。它不是作者主路径。
 
