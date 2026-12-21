@@ -2,7 +2,7 @@
 
 本目录是 **V1.0 写作助手**开工之后的任务队列。**先写任务文档，再写代码**；完成任务后归档，并同步 `docs/STATUS.md` 与 `docs/HANDOFF-mew.md`。
 
-**M0 / M1 / M2 / M3 / M4 代码验收 PASS。** 当前 `main` tip `461ae69`（276 `import confirm` / `replay` 补 `--yes` 已合入）。277 `chapter accept --from-file` 报错指路 import 已编码归档、待 PR 合入。`import segment` 「一/二/三」分节标题限制仍推迟。task 258 仍仅 owner 可做。不要把 `docs/archive/` 里的旧 Task 001–019 或 V13–V15 抄进这里。
+**M0 / M1 / M2 / M3 / M4 代码验收 PASS。** 当前 `main` tip `a3cdae2`（277 `chapter accept --from-file` 无工作稿时报错指路 `import` 已合入）。273–277 潮信发现批次编码闭环。`import segment` 「一/二/三」分节标题限制仍推迟。task 258 仍仅 owner 可做。不要把 `docs/archive/` 里的旧 Task 001–019 或 V13–V15 抄进这里。
 
 ## 文件组织
 
