@@ -31,9 +31,9 @@ owner：Bingtuu。包 tip **v0.5**（`0.5.0`）。「V1.0」是产品代际名�
 
 **276 已 DONE 归档（2026-12-19）**：`import confirm` / `import replay` 增加 `--yes`，对齐 269「非 TTY 无 `--yes` exit 2」，squash 进 `main` 为 `461ae69`（[PR #68](https://github.com/Bingtuu/Songyan/pull/68)）。非 TTY 无 `--yes` 立即拒绝，不挂起等输入，也不依赖 `< /dev/null`。传入 `--yes` 可在非 TTY 完成确认 / 回放；其余失败原因仍按原口径。TTY 无 `--yes` 走 y/N。不改结算权威（`untrusted_until_confirmed`）。测试：`tests/cli/test_import_confirm_replay_yes.py`。归档：[tasks/done/276](../tasks/done/276-补import确认回放yes旗标.md)。
 
-**277 已编码归档（2026-12-19，待 PR 合入）**：`chapter accept --from-file` 在无工作稿时仍 exit 2，文案补上「`--from-file` 只确认已有工作稿的外置编辑稿；外部书稿请走 import」。accept 仍不把外部书稿写成新章。不改结算权威（`untrusted_until_confirmed`）。测试：`tests/cli/test_chapter_accept.py::test_from_file_without_working_draft_points_to_import`。回归：默认收集 3703 passed / 2 skipped / 1 xpassed；tests/cli 390 全绿；ruff / mypy 绿。包版本仍 `0.5.0`。归档：[tasks/done/277](../tasks/done/277-指路accept从文件用import.md)。
+**277 已 DONE 归档（2026-12-19）**：`chapter accept --from-file` 在无工作稿时仍 exit 2，文案补上「`--from-file` 只确认已有工作稿的外置编辑稿；外部书稿请走 import」，squash 进 `main` 为 `a3cdae2`（[PR #69](https://github.com/Bingtuu/Songyan/pull/69)）。accept 仍不把外部书稿写成新章。不改结算权威（`untrusted_until_confirmed`）。测试：`tests/cli/test_chapter_accept.py::test_from_file_without_working_draft_points_to_import`。回归：默认收集 3703 passed / 2 skipped / 1 xpassed；tests/cli 390 全绿；ruff / mypy 绿。包版本仍 `0.5.0`。归档：[tasks/done/277](../tasks/done/277-指路accept从文件用import.md)。
 
-**下一刀**：277 合入后，273–277 潮信发现批次编码闭环。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
+**下一刀**：273–277 潮信发现批次编码闭环。`import segment` 只认「第N章」、不认「一/二/三」分节标题：报错文案清楚，本轮不立项，推迟。
 
 **task 258** 仍仅 owner 可做（W2 dogfood），助手不改其范围。
 
@@ -95,7 +95,7 @@ M1 代码验收（步 1–5 + tech-m1 §6–7）在 `main` `69d7ece`：**PASS**�
 | M4 步 3 | 已提交 `23bd3f3`（`chapter continue`）；[tasks/done/240-m4-step3-chapter-continue.md](../tasks/done/240-m4-step3-chapter-continue.md) |
 | M4 步 4 | 已提交 `b857e8b`（`review` 只读共审）；[tasks/done/241-m4-step4-review.md](../tasks/done/241-m4-step4-review.md) |
 | M4 步 5 + §6–7 验收 | 步 5 已提交 `e5a33bd`（W2 连走集成测试 + `today` M4 文案）；**§6–7 PASS @ `e5a33bd`**（[tasks/done/242-m4-step5-closure.md](../tasks/done/242-m4-step5-closure.md) · [tasks/done/243-m4-code-acceptance.md](../tasks/done/243-m4-code-acceptance.md)） |
-| 当前任务 | **277 已编码归档，待 PR 合入**（`chapter accept --from-file` 无工作稿时报错指路 `import`）。273–277 潮信发现批次编码已齐。`import segment` 「一/二/三」仍推迟。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
+| 当前任务 | **277 已 DONE 归档并合入** `a3cdae2`（`chapter accept --from-file` 无工作稿时报错指路 `import`）。273–277 潮信发现批次编码闭环。`import segment` 「一/二/三」仍推迟。task 258 仍仅 owner 可做。包版本仍 `0.5.0`。 |
 | 架构方向 | [adr/0001-plan-first-facts.md](adr/0001-plan-first-facts.md) |
 | 工程现状 | [STATUS.md](STATUS.md) |
 | 阶段 A–C | [ROADMAP-plan-first.md](ROADMAP-plan-first.md)（CLOSED 短指针；全文在 archive，日常不要加载） |
